@@ -1,99 +1,137 @@
 # Sony BRAVIA Local Dashboard
 
-# Vibe-coded with Codex
+> A local web dashboard for controlling and monitoring older Sony BRAVIA
+> televisions through their native network APIs.
 
-A small, AI-assisted local web dashboard for controlling older Sony BRAVIA
-televisions through the IRCC and Sony JSON APIs. The code was generated,
-tested, inspected, and refined interactively against a real TV.
+**Status:** Experimental · **Tested model:** Sony BRAVIA KDL-50W828B (2014)
 
-## Project background
+## Overview
 
-This project documents a practical investigation of a 2014 Sony BRAVIA TV and
-the local dashboard built around it. It is intentionally presented as
-**vibe-coded with Codex**: AI was used heavily for research, code
-generation, documentation, and iteration, while the resulting behaviour was
-checked against a real television on a private home network. It is an honest
-example of exploration, testing, and integration work, not an official Sony
-project or a universal BRAVIA compatibility layer.
+This project provides a lightweight Python dashboard for Sony BRAVIA TVs that
+support Sony's local IRCC and JSON interfaces. It is designed for a trusted
+home network and uses only the Python standard library.
 
-The tested television exposes local interfaces for IRCC remote commands,
-Sony JSON status queries, UPnP/DLNA/DIAL discovery, and Wake-on-LAN. The
-dashboard combines them into one browser view showing power, volume, mute,
-model, active input, and connected devices. It also loads the model-specific
-command list when possible and uses a limited fallback list while the TV is in
-standby.
+The dashboard keeps the TV's pre-shared key on the server and provides a
+browser interface for remote-control commands and basic device status.
 
-## Findings and boundaries
+## Features
 
-- The local Sony APIs work when IP control is enabled and the PSK is correct.
-- The PSK is an HTTP-header credential for the local TV API, not a Sony account
-  password or Wi-Fi password.
-- Power-off was verified through IRCC. Power-on uses the Sony command and
-  Wake-on-LAN when network standby/remote start allows it.
-- Active input and connected HDMI devices can be read.
-- Commands are model- and firmware-dependent.
-- This project does not root the TV, install Debian, replace firmware, block
-  arbitrary remote-control movements, or provide general application blocking.
-- The dashboard is intended for a trusted LAN and must not be exposed directly
-  to the public internet.
+- Power off and network-assisted power on
+- Wake-on-LAN support
+- Volume, mute, channel, navigation, media, and input controls
+- Active-input and connected-device status
+- TV model and power-state display
+- Dynamic model-specific IRCC command discovery
+- Standby fallback commands for older firmware
+- No browser-side exposure of the TV's PSK
 
-## Usage
+## Tested hardware
+
+The primary test device is a **Sony BRAVIA KDL-50W828B**, a 2014 model
+generation. The following functions have been tested with that device:
+
+- IRCC remote commands
+- Power off and network-assisted power on
+- Volume and mute
+- Input selection
+- Active input and connected HDMI-device detection
+- Wake-on-LAN
+
+Sony command availability varies by model and firmware. Other BRAVIA models
+may expose different commands or require different TV settings.
+
+## Requirements
+
+- Python 3.10 or newer
+- A Sony BRAVIA TV with compatible local IP-control support
+- TV and dashboard host on the same trusted LAN, or a correctly routed VPN
+- IP control enabled on the TV
+- A TV-configured pre-shared key (PSK)
+- TV MAC address for Wake-on-LAN power-on (optional)
+
+## Quick start
+
+Clone the repository and configure the TV connection in the shell environment:
 
 ```bash
+git clone https://github.com/jonrom1/sony-bravia-local-dashboard.git
+cd sony-bravia-local-dashboard
+
 export SONY_TV_IP="television-ip-address"
 export SONY_TV_PSK="television-pre-shared-key"
-export SONY_TV_MAC="television-mac-address"  # optional, required for Wake-on-LAN
+export SONY_TV_MAC="television-mac-address"  # optional, for Wake-on-LAN
+
 python3 sony_tv_dashboard.py
 ```
 
-Open `http://127.0.0.1:8095/`. See [SONY_TV_DASHBOARD.md](SONY_TV_DASHBOARD.md) for additional instructions.
+Open:
 
-## Tested television
+```text
+http://127.0.0.1:8095/
+```
 
-- Sony BRAVIA **KDL-50W828B**, 2014 model generation.
-- Tested functions: IRCC remote commands, power off/on, volume and mute,
-  active input, connected-device display, and Wake-on-LAN power-on.
-- Available commands depend on the TV firmware. The dashboard asks the TV for
-  its command list when possible and uses a safe fallback list in standby.
+See [SONY_TV_DASHBOARD.md](SONY_TV_DASHBOARD.md) for the complete setup and
+troubleshooting guide.
 
-## TV setup and pre-shared key
+## Configuration
 
-The dashboard does not use a Sony account password. `SONY_TV_PSK` is the local
-IP-control **pre-shared key (PSK)** configured in the television.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `SONY_TV_IP` | Yes | TV's local IP address or hostname |
+| `SONY_TV_PSK` | Yes | PSK configured in the TV's IP-control settings |
+| `SONY_TV_MAC` | No | TV MAC address used for Wake-on-LAN |
+| `SONY_TV_PORT` | No | Dashboard port; default `8095` |
+| `SONY_DASHBOARD_BIND` | No | Listen address; default `127.0.0.1` |
 
-1. Connect the TV and the computer running the dashboard to the same trusted
-   home network.
-2. Give the TV a stable address, preferably with a DHCP reservation in the
-   router. Put that address in `SONY_TV_IP`.
-3. In the TV settings, enable network/IP control and remote control. On this
-   generation the wording can vary by firmware and language; look under
-   Network, Home network setup, Remote device, IP control, or BRAVIA Sync
-   settings.
-4. Set a local pre-shared key in the TV's IP-control settings. Put the exact
-   same value in `SONY_TV_PSK`. It is not the Wi-Fi password.
-5. Enable Network Standby / Remote start if the TV should be started over the
-   network. `SONY_TV_MAC` is the TV's MAC address and is used for Wake-on-LAN.
-
-Example configuration (use your own values; do not commit them):
+To access the dashboard from another trusted LAN device, bind it to the
+server's LAN address or to `0.0.0.0` and restrict the port with a firewall:
 
 ```bash
-export SONY_TV_IP="television-ip-address"
-export SONY_TV_PSK="your-local-psk"
-export SONY_TV_MAC="television-mac-address"  # optional, for Wake-on-LAN
-python3 sony_tv_dashboard.py
+SONY_DASHBOARD_BIND="192.168.1.20" python3 sony_tv_dashboard.py
 ```
 
-The PSK is kept on the Python server and is never sent to the browser. Do not
-publish it or expose the dashboard to the internet.
+`SONY_TV_PSK` is not a Sony account password and not the Wi-Fi password. It is
+the local credential used in the `X-Auth-PSK` HTTP header.
+
+## TV setup
+
+Menu names vary by language and firmware. Enable the TV's network/IP remote
+control feature and configure a local pre-shared key. Relevant labels may
+include **IP control**, **Remote device**, **Home network setup**, or **Network
+remote control**.
+
+For network power-on, also enable **Network Standby** or **Remote start** if
+the TV provides that option. Reserve the TV's IP address in the router so the
+dashboard does not lose its target after a DHCP change.
 
 ## Security
 
-Do not commit the television's IP address, MAC address, or pre-shared key. The application is intended for a trusted local network: it has no user authentication, HTTPS, or CSRF protection. By default, the server listens only on the local machine. If you enable LAN access with `SONY_DASHBOARD_BIND`, restrict access with a firewall.
+This application is intended for a trusted local network. It does not provide
+user authentication, HTTPS, or CSRF protection. Anyone who can reach the
+dashboard can send TV commands.
 
-## Limitations
+- Never commit the TV's IP address, MAC address, or PSK.
+- Do not forward the dashboard or TV API ports to the public internet.
+- Use a firewall or VPN when remote access is needed.
+- Keep the PSK in environment variables or another local secret store.
 
-Available APIs and commands vary by Sony model and firmware version. This project does not modify television firmware, provide rooting, or boot Linux from USB.
+## Known limitations
+
+- Sony APIs and command lists differ between models and firmware versions.
+- Some older TVs reject command-list queries while in standby; the dashboard
+  then uses a limited fallback list.
+- Wake-on-LAN depends on the TV's network-standby implementation and may
+  require wired Ethernet.
+- This project does not root the TV, install Debian, replace firmware, block
+  arbitrary remote-control movements, or provide general application blocking.
+
+## Development note
+
+This repository is **vibe-coded with Codex**. Codex was used for research,
+code generation, documentation, and iteration. The implementation was then
+inspected and tested against a real television on a private home network.
 
 ## License
 
-Add a suitable license before public distribution. MIT is one simple option if you want to permit reuse and modification.
+No license has been selected yet. Until a license is added, all rights remain
+with the copyright holder.
