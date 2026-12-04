@@ -4,6 +4,35 @@ This dashboard uses the television's `IRCC` API and pre-shared key. The key stay
 
 Do not commit the television's IP address, MAC address, or pre-shared key to GitHub. This release intentionally has no device-specific defaults.
 
+## Tested model
+
+This project has been tested with a Sony BRAVIA **KDL-50W828B** from the 2014
+model generation. The tested setup uses the TV's IRCC interface with
+`X-Auth-PSK`. Other BRAVIA models may expose different commands or settings.
+
+## Configure the television
+
+The TV and the dashboard computer must be on the same trusted LAN.
+
+1. Assign the TV a stable IP address, preferably by creating a DHCP
+   reservation in the router.
+2. Enable the TV's network/IP remote-control feature. Depending on the TV's
+   language and firmware, the menu can be labelled **IP control**, **Remote
+   device**, **Home network setup**, or **Network remote control**. Also enable
+   **Network Standby** or **Remote start** if network power-on is required.
+3. In the same IP-control settings, set a **Pre-Shared Key (PSK)**. This is a
+   local code for Sony's IP-control API, not the Wi-Fi password and not a Sony
+   account password.
+4. Use exactly the same PSK in the server environment as `SONY_TV_PSK`.
+5. For Wake-on-LAN, set `SONY_TV_MAC` to the TV's MAC address. Power-on also
+   depends on network standby/remote start being enabled and the TV accepting
+   Wake-on-LAN on the local network.
+
+If the TV menu uses different wording, the important settings are: network
+remote/IP control enabled, a PSK configured, and network standby enabled for
+power-on. Do not forward the TV API or dashboard port from the router to the
+public internet.
+
 ## Start
 
 ```bash
@@ -28,9 +57,24 @@ SONY_DASHBOARD_BIND="192.168.1.20" python3 sony_tv_dashboard.py
 
 Do not expose the port to the internet. Use a firewall when enabling LAN access.
 
+`SONY_TV_IP` is the television's address. `SONY_TV_PSK` must match the PSK in
+the television. `SONY_TV_MAC` is only used to send a Wake-on-LAN packet.
+`SONY_TV_PORT` is the local dashboard web-server port; it is not the Sony TV
+API port. `SONY_DASHBOARD_BIND` controls which computer interface serves the
+dashboard and defaults to localhost.
+
 TV IP control and the pre-shared key must be enabled. When the TV is on, the dashboard requests the model-specific command list from `getRemoteControllerInfo`. Some older models return `not power-on` in standby, so the application uses a limited fallback list in that state.
 
 Commands are direct remote-control commands. The dashboard does not change settings automatically and sends commands only after a button press.
+
+## Troubleshooting setup
+
+- `401`, `403`, or `500` with an authorization error usually means that IP
+  control is disabled or the PSK does not exactly match.
+- A TV that is in standby can report `not power-on` for its full command list;
+  the dashboard then uses its fallback commands until the TV is awake.
+- If Power On does not work, check Network Standby / Remote start, the MAC
+  address, and that both devices are on the same LAN.
 
 ## Security limitations
 
