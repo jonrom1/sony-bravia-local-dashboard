@@ -5,6 +5,9 @@
 
 **Status:** Experimental · **Tested model:** Sony BRAVIA KDL-50W828B (2014)
 
+This is an independent community project and is not affiliated with or
+endorsed by Sony.
+
 ## Overview
 
 This project provides a lightweight Python dashboard for Sony BRAVIA TVs that
@@ -133,5 +136,6 @@ inspected and tested against a real television on a private home network.
 
 ## License
 
-No license has been selected yet. Until a license is added, all rights remain
-with the copyright holder.
+This project is released under the [MIT License](LICENSE). The license applies
+to the original code and documentation in this repository. Sony, BRAVIA, and
+related marks belong to their respective owner.
