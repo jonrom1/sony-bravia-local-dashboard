@@ -1,6 +1,7 @@
 
 # Sony BRAVIA Local Dashboard
-<img width="1110" height="1704" alt="Bravia_dash" src="https://github.com/user-attachments/assets/0978df06-e818-4eb2-86db-b8806bcf767f" />
+<img width="1110" height="1704" alt="Bravia_dash" src="https://github.com/user-attachments/assets/04cf5809-8a91-46f5-8ef4-fdd43f2a3075" />
+
 > A local web dashboard for controlling and monitoring older Sony BRAVIA
 > televisions through their native network APIs.
 
