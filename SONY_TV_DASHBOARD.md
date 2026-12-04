@@ -6,10 +6,11 @@ Do not commit the television's IP address, MAC address, or pre-shared key to Git
 
 ## What this project is
 
-This is an AI-assisted, locally tested integration project for controlling and
-observing an older Sony BRAVIA television. It is not an official Sony product,
-a firmware replacement, or a root exploit. The code was built from Sony's
-local APIs and tested against the real KDL-50W828B television.
+This is a locally tested integration project, **vibe-coded with Codex**, for
+controlling and observing an older Sony BRAVIA television. AI was used for
+research, code generation, documentation, and iteration; the implementation
+was then inspected and tested against the real KDL-50W828B television. It is
+not an official Sony product, a firmware replacement, or a root exploit.
 
 The work covered discovery on a private LAN, authentication with the local
 PSK, IRCC remote commands, JSON status queries, input and HDMI-device

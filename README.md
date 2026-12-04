@@ -1,14 +1,20 @@
 # Sony BRAVIA Local Dashboard
 
-An AI-assisted local web dashboard for controlling older Sony BRAVIA televisions through the IRCC and Sony JSON APIs.
+# Vibe-coded with Codex
+
+A small, AI-assisted local web dashboard for controlling older Sony BRAVIA
+televisions through the IRCC and Sony JSON APIs. The code was generated,
+tested, inspected, and refined interactively against a real TV.
 
 ## Project background
 
 This project documents a practical investigation of a 2014 Sony BRAVIA TV and
-the local dashboard built around it. The implementation was developed with AI
-assistance and checked against a real television on a private home network. It
-is an honest example of exploration, testing, and integration work, not an
-official Sony project or a universal BRAVIA compatibility layer.
+the local dashboard built around it. It is intentionally presented as
+**vibe-coded with Codex**: AI was used heavily for research, code
+generation, documentation, and iteration, while the resulting behaviour was
+checked against a real television on a private home network. It is an honest
+example of exploration, testing, and integration work, not an official Sony
+project or a universal BRAVIA compatibility layer.
 
 The tested television exposes local interfaces for IRCC remote commands,
 Sony JSON status queries, UPnP/DLNA/DIAL discovery, and Wake-on-LAN. The
