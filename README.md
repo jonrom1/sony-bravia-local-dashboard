@@ -2,6 +2,35 @@
 
 An AI-assisted local web dashboard for controlling older Sony BRAVIA televisions through the IRCC and Sony JSON APIs.
 
+## Project background
+
+This project documents a practical investigation of a 2014 Sony BRAVIA TV and
+the local dashboard built around it. The implementation was developed with AI
+assistance and checked against a real television on a private home network. It
+is an honest example of exploration, testing, and integration work, not an
+official Sony project or a universal BRAVIA compatibility layer.
+
+The tested television exposes local interfaces for IRCC remote commands,
+Sony JSON status queries, UPnP/DLNA/DIAL discovery, and Wake-on-LAN. The
+dashboard combines them into one browser view showing power, volume, mute,
+model, active input, and connected devices. It also loads the model-specific
+command list when possible and uses a limited fallback list while the TV is in
+standby.
+
+## Findings and boundaries
+
+- The local Sony APIs work when IP control is enabled and the PSK is correct.
+- The PSK is an HTTP-header credential for the local TV API, not a Sony account
+  password or Wi-Fi password.
+- Power-off was verified through IRCC. Power-on uses the Sony command and
+  Wake-on-LAN when network standby/remote start allows it.
+- Active input and connected HDMI devices can be read.
+- Commands are model- and firmware-dependent.
+- This project does not root the TV, install Debian, replace firmware, block
+  arbitrary remote-control movements, or provide general application blocking.
+- The dashboard is intended for a trusted LAN and must not be exposed directly
+  to the public internet.
+
 ## Usage
 
 ```bash

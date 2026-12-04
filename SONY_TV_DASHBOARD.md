@@ -4,6 +4,18 @@ This dashboard uses the television's `IRCC` API and pre-shared key. The key stay
 
 Do not commit the television's IP address, MAC address, or pre-shared key to GitHub. This release intentionally has no device-specific defaults.
 
+## What this project is
+
+This is an AI-assisted, locally tested integration project for controlling and
+observing an older Sony BRAVIA television. It is not an official Sony product,
+a firmware replacement, or a root exploit. The code was built from Sony's
+local APIs and tested against the real KDL-50W828B television.
+
+The work covered discovery on a private LAN, authentication with the local
+PSK, IRCC remote commands, JSON status queries, input and HDMI-device
+detection, standby behaviour, and Wake-on-LAN power-on. Device-specific
+credentials are deliberately not part of this repository.
+
 ## Tested model
 
 This project has been tested with a Sony BRAVIA **KDL-50W828B** from the 2014
@@ -66,6 +78,31 @@ dashboard and defaults to localhost.
 TV IP control and the pre-shared key must be enabled. When the TV is on, the dashboard requests the model-specific command list from `getRemoteControllerInfo`. Some older models return `not power-on` in standby, so the application uses a limited fallback list in that state.
 
 Commands are direct remote-control commands. The dashboard does not change settings automatically and sends commands only after a button press.
+
+## What was tested
+
+The tested workflow is:
+
+1. Discover the TV and configure a stable local address.
+2. Enable Sony IP control and set a local PSK on the TV.
+3. Authenticate IRCC and JSON requests with `X-Auth-PSK`.
+4. Send power, navigation, volume, input, and media commands.
+5. Read power, audio, model/interface, active-input, and connected-device
+   information.
+6. Use Wake-on-LAN together with the Sony power-on command where network
+   standby permits it.
+
+The TV's standby state matters: on this model, `getRemoteControllerInfo` may
+return an authorization or `not power-on` response while the TV is asleep. The
+dashboard then uses common fallback IRCC commands and refreshes the full list
+after the TV is awake.
+
+## What is not included
+
+The repository does not include a root method, a Debian USB image, custom TV
+firmware, arbitrary remote-control blocking, or a complete application-blocking
+mechanism. The local APIs provide remote commands and status, but they do not
+turn this model into a modern Android/Google TV platform.
 
 ## Troubleshooting setup
 
